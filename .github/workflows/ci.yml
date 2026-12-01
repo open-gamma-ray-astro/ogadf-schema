@@ -31,5 +31,6 @@ jobs:
 
       - name: Tests
         run: |
+          uv run --locked pytest test_versions.py
           uv run --locked python test_fact_file.py
           uv run --locked python test_magic_file.py

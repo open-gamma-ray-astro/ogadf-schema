@@ -1,7 +1,7 @@
 import astropy.units as u
 from fits_schema.binary_table import BinaryTable, Double
 from fits_schema.header import HeaderCard
-from .common_headers import HDUClass
+from .common_headers import HDUClass, _VersionedTable
 
 
 class AEFF_2D(BinaryTable):
@@ -147,7 +147,7 @@ class BKG_2D(BinaryTable):
         HDUCLAS4 = HeaderCard(allowed_values='BKG_2D')
 
 
-class BKG_3D(BinaryTable):
+class BKG_3D(_VersionedTable):
     '''
     Background in two dimensional field of view coordinates
     '''
@@ -165,3 +165,12 @@ class BKG_3D(BinaryTable):
         HDUCLAS3 = HeaderCard(allowed_values='FULL-ENCLOSURE')
         HDUCLAS4 = HeaderCard(allowed_values='BKG_3D')
         FOVALIGN = HeaderCard(allowed_values={'ALTAZ', 'RADEC'})
+
+    @classmethod
+    def _schema_v03(cls, header):
+        return _Bkg3DV03
+
+
+class _Bkg3DV03(BKG_3D):
+    class __header__(BKG_3D.__header__):
+        FOVALIGN = HeaderCard(allowed_values={'ALTAZ', 'RADEC'}, required=False)
