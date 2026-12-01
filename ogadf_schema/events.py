@@ -1,13 +1,14 @@
-from fits_schema.binary_table import BinaryTable, Int64, Double, Int16
+from fits_schema.binary_table import Int64, Double, Int16
 from fits_schema.header import HeaderCard
 import astropy.units as u
 
 from .common_headers import (
-    EarthLocation, TimeDefinition, Object, HDUClass, CoordinateSystem
+    EarthLocation, TimeDefinition, TimeDefinitionV03, Object, HDUClass,
+    CoordinateSystem, _VersionedTable,
 )
 
 
-class EVENTS(BinaryTable):
+class EVENTS(_VersionedTable):
     '''
     The ``EVENTS`` extension is a binary FITS table containing an event list.
     Each row of the table provides information that characterises one event.
@@ -46,7 +47,6 @@ class EVENTS(BinaryTable):
 
     class __header__(HDUClass, TimeDefinition, EarthLocation, Object, CoordinateSystem):
         # Mandatory
-        HDUCLAS1 = HeaderCard(allowed_values='EVENTS')
         OBS_ID   = HeaderCard(type_=int)
         TSTART   = HeaderCard(type_=float)
         TSTOP    = HeaderCard(type_=float)
@@ -66,8 +66,37 @@ class EVENTS(BinaryTable):
         N_TELS   = HeaderCard(type_=int, required=False)
         TASSIGN  = HeaderCard(type_=str, required=False)
 
+    @classmethod
+    def _schema_v03(cls, header):
+        if str(header.get('OBS_MODE')).upper() == 'DRIFT':
+            return _DriftEventsV03
+        return _EventsV03
 
-class GTI(BinaryTable):
+
+class _EventsV03(EVENTS):
+    GAMMANESS = Double(unit=u.one, required=False)
+
+    class __header__(EVENTS.__header__):
+        HDUCLAS1 = HeaderCard(allowed_values='EVENTS')
+        MJDREFI  = TimeDefinitionV03.MJDREFI
+        MJDREFF  = TimeDefinitionV03.MJDREFF
+        TIMESYS  = TimeDefinitionV03.TIMESYS
+        TIMEREF  = TimeDefinitionV03.TIMEREF
+        OBS_MODE = HeaderCard(type_=str)
+        ALT_PNT  = HeaderCard(type_=float, required=False)
+        AZ_PNT   = HeaderCard(type_=float, required=False)
+        FOVALIGN = HeaderCard(allowed_values={'ALTAZ', 'RADEC'}, required=False)
+
+
+class _DriftEventsV03(_EventsV03):
+    class __header__(_EventsV03.__header__):
+        RA_PNT  = HeaderCard(type_=float, required=False)
+        DEC_PNT = HeaderCard(type_=float, required=False)
+        ALT_PNT = HeaderCard(type_=float)
+        AZ_PNT  = HeaderCard(type_=float)
+
+
+class GTI(_VersionedTable):
     '''
     The ``GTI`` extension is a binary FITS table that contains the Good Time
     Intervals ('GTIs') for the event list.
@@ -89,4 +118,13 @@ class GTI(BinaryTable):
     STOP  = Double(unit=u.s)
 
     class __header__(HDUClass, TimeDefinition, EarthLocation):
+        HDUCLAS1 = HeaderCard(allowed_values='GTI')
+
+    @classmethod
+    def _schema_v03(cls, header):
+        return _GTIV03
+
+
+class _GTIV03(GTI):
+    class __header__(TimeDefinitionV03, HDUClass, EarthLocation):
         HDUCLAS1 = HeaderCard(allowed_values='GTI')
