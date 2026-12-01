@@ -26,8 +26,8 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
-      - name: Static tests
-        run: uv run --locked flake8 ogadf_schema
+      - name: Lint with pre-commit
+        run: uv run --locked pre-commit run --all-files
 
       - name: Tests
         run: |

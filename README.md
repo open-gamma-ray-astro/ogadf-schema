@@ -9,10 +9,12 @@ the same checks as CI.
 
 ```sh
 uv sync --locked
-uv run --locked flake8 ogadf_schema
+uv run --locked pre-commit run --all-files
 uv run --locked python test_fact_file.py
 uv run --locked python test_magic_file.py
 ```
+
+Run `uv run --locked pre-commit install` to run Ruff on staged files when committing.
 
 Run `uv build` from a Git checkout with tags to build the distributions.
 The package version comes from Git tags such as `v0.2.4.post1`. The minor version

@@ -15,7 +15,14 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["flake8", "ipython", "pytest", "pytest-cov"]
+dev = ["ipython", "pre-commit", "pytest", "pytest-cov"]
+
+[tool.ruff]
+line-length = 90
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E221"]
 
 [tool.setuptools]
 packages = ["ogadf_schema"]
